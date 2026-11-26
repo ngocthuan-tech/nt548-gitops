@@ -1,0 +1,54 @@
+# Frontend: trang web. Service type LoadBalancer → AWS tạo Load Balancer ở PUBLIC subnet.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: frontend }
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels: { app: frontend }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: frontend
+          image: frontend         # kustomize thay bằng <ECR>/nt548/frontend:<commit SHA>
+          ports:
+            - containerPort: 8080
+          env:
+            - { name: API_URL, value: "http://api:5000" }
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  type: LoadBalancer              # nhớ: xóa Service này TRƯỚC khi xóa cluster (destroy-infra.sh đã lo)
+  selector: { app: frontend }
+  ports:
+    - port: 80
+      targetPort: 8080

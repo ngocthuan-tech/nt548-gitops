@@ -1,0 +1,19 @@
+# Kustomize: gom các manifest lại và THAY image tag.
+# CI (job update-gitops) chỉ sửa phần "images" bên dưới bằng lệnh: kustomize edit set image ...
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: app
+labels:
+  - pairs:
+      project: nt548
+resources:
+  - redis.yaml
+  - api.yaml
+  - frontend.yaml
+images:
+  - name: frontend
+    newName: 203535410469.dkr.ecr.ap-southeast-1.amazonaws.com/nt548/frontend
+    newTag: initial
+  - name: api
+    newName: 203535410469.dkr.ecr.ap-southeast-1.amazonaws.com/nt548/api
+    newTag: initial

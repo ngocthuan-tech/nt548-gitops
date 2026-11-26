@@ -1,0 +1,23 @@
+# Application cho 3 microservices (frontend, api, redis)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: microservices
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io   # xóa Application → xóa luôn Service LoadBalancer (quan trọng khi dọn hạ tầng)
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ngocthuan-tech/nt548-gitops.git
+    targetRevision: main
+    path: microservices        # thư mục có kustomization.yaml → ArgoCD tự chạy kustomize build
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: app
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

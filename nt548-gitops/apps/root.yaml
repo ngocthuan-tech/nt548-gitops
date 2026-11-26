@@ -1,0 +1,22 @@
+# App-of-apps: Application "gốc" chỉ làm 1 việc là đọc thư mục apps/children/
+# → muốn thêm thành phần mới (monitoring...) chỉ cần thêm 1 file YAML vào đó, không phải chạy lệnh.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io   # xóa root thì xóa luôn các Application con
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ngocthuan-tech/nt548-gitops.git
+    targetRevision: main
+    path: apps/children
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true      # file bị xóa khỏi Git → tài nguyên bị xóa khỏi cluster
+      selfHeal: true   # ai sửa tay trên cluster → ArgoCD đưa về đúng như Git
