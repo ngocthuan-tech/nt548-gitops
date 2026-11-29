@@ -4,16 +4,16 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: app
 labels:
-  - pairs:
-      project: nt548
+- pairs:
+    project: nt548
 resources:
-  - redis.yaml
-  - api.yaml
-  - frontend.yaml
+- redis.yaml
+- api.yaml
+- frontend.yaml
 images:
-  - name: frontend
-    newName: 203535410469.dkr.ecr.ap-southeast-1.amazonaws.com/nt548/frontend
-    newTag: initial
-  - name: api
-    newName: 203535410469.dkr.ecr.ap-southeast-1.amazonaws.com/nt548/api
-    newTag: initial
+- name: api
+  newName: 203535410469.dkr.ecr.ap-southeast-1.amazonaws.com/nt548/api
+  newTag: 56659b04fea8ac7fd7c80c06707fd21444082d0f
+- name: frontend
+  newName: 203535410469.dkr.ecr.ap-southeast-1.amazonaws.com/nt548/frontend
+  newTag: 56659b04fea8ac7fd7c80c06707fd21444082d0f
