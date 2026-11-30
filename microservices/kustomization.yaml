@@ -1,5 +1,8 @@
-# Kustomize: gom các manifest lại và THAY image tag.
-# CI (job update-gitops) chỉ sửa phần "images" bên dưới bằng lệnh: kustomize edit set image ...
+# Kustomize: lấy manifest gốc của Online Boutique và tùy chỉnh mà KHÔNG sửa file gốc.
+#   - namespace: đưa toàn bộ vào namespace "app"
+#   - images:    CI (job update-gitops) tự thêm/sửa mục này bằng lệnh "kustomize edit set image"
+#                để thay image gốc của frontend và recommendationservice bằng image nhóm build, lưu ở ECR.
+#                Các service còn lại dùng image gốc đã ghim phiên bản v0.10.7.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: app
@@ -7,16 +10,8 @@ labels:
 - pairs:
     project: nt548
 resources:
-- redis.yaml
-- api.yaml
-- frontend.yaml
+- online-boutique.yaml
 images:
-- name: api
-  newName: 203535410469.dkr.ecr.ap-southeast-1.amazonaws.com/nt548/api
-  newTag: f0b701ed5f25c676739cf73ff429d0d2bf0c0533
-- name: frontend
-  newName: 203535410469.dkr.ecr.ap-southeast-1.amazonaws.com/nt548/frontend
-  newTag: f0b701ed5f25c676739cf73ff429d0d2bf0c0533
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend
   newName: 203535410469.dkr.ecr.ap-southeast-1.amazonaws.com/nt548/frontend
   newTag: 7af6e6b956de5b39d3c3e0367e13d5ebc5c8d796
